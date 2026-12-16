@@ -1,0 +1,36 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/sirinerhaiem03/tasks-api
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  host: tasks.local
+
+config:
+  SPRING_PROFILES_ACTIVE: prod
+  APP_ENV: kubernetes
+
+secret:
+  APP_API_KEY: change-me   # démo uniquement : utiliser Sealed Secrets / External Secrets en vrai
+
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits:   { cpu: 500m, memory: 512Mi }
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+metrics:
+  serviceMonitor:
+    enabled: true
