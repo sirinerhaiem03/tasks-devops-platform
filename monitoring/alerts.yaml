@@ -24,7 +24,7 @@ spec:
           annotations:
             summary: "CPU élevé sur tasks-api"
         - alert: TasksApiDown
-          expr: up{job="tasks-api"} == 0
+          expr: absent(up{job="tasks-api"} == 1)
           for: 1m
           labels: { severity: critical }
           annotations:
