@@ -2,11 +2,11 @@
 # Plateforme complète en local (gratuit) : kind + ingress-nginx + metrics-server + ArgoCD + Prometheus/Grafana
 set -euo pipefail
 
-kind create cluster --name tasks --config scripts/kind-config.yaml
+kind get clusters | grep -qx tasks || kind create cluster --name tasks --config scripts/kind-config.yaml
 
 # Ingress NGINX
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-kubectl -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=180s
+sleep 30; kubectl -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=180s
 
 # metrics-server (nécessaire pour le HPA)
 helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
