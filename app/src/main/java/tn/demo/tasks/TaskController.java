@@ -36,4 +36,7 @@ public class TaskController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { store.remove(id); }
+
+    @GetMapping("/ping")
+    public String ping() { return "pong v2"; }
 }
