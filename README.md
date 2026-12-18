@@ -87,3 +87,12 @@ Alertes : `monitoring/alerts.yaml` (taux 5xx, CPU, instance down).
 
 ## Ce que le projet démontre
 CI/CD, IaC, conteneurisation, orchestration, GitOps, DevSecOps, observabilité, autoscaling.
+
+### Infrastructure as Code (Terraform sur Azure)
+Le dossier `terraform-azure/` provisionne sur Azure : groupe de ressources, réseau virtuel, groupe de sécurité (SSH et API Kubernetes limités à l'IP de l'utilisateur), VM Ubuntu avec cluster k3s. L'application est ensuite déployée avec le chart Helm du projet.
+
+```bash
+source ~/azure-env.sh && cd terraform-azure
+terraform init && terraform apply
+terraform destroy   # à la fin, pour libérer le crédit
+```
