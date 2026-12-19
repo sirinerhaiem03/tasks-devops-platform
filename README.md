@@ -96,3 +96,52 @@ source ~/azure-env.sh && cd terraform-azure
 terraform init && terraform apply
 terraform destroy   # à la fin, pour libérer le crédit
 ```
+
+## Résultats
+
+### Monitoring en local (Docker Compose : API + Prometheus + Grafana)
+![Grafana Docker Compose](docs/01-grafana-docker-compose.png)
+
+### Déploiement GitOps (ArgoCD) : application Synced et Healthy
+![ArgoCD](docs/02-argocd-gitops.png)
+
+### Autoscaling (HPA) sous charge : de 2 à 5 pods
+![HPA](docs/03-hpa-autoscaling.png)
+
+### Monitoring sur Kubernetes (Prometheus et Grafana)
+![Grafana Kubernetes](docs/04-grafana-kubernetes.png)
+
+### Alerte Prometheus : service indisponible (état Firing)
+![Alerte](docs/05-alert-firing.png)
+
+### Infrastructure Azure provisionnée avec Terraform
+![Ressources Azure](docs/06-azure-resources.png)
+
+### Application exposée publiquement sur Azure (cluster k3s)
+![Page publique](docs/07-azure-public-page.png)
+
+> Les captures Azure ont été prises pendant une démonstration ; l’infrastructure a ensuite été détruite avec `terraform destroy` pour préserver le crédit étudiant.
+
+### Infrastructure as Code (Terraform sur Azure)
+Le dossier `terraform-azure/` provisionne : groupe de ressources, réseau virtuel, groupe de sécurité (SSH et API Kubernetes limités à l’IP de l’utilisateur), IP publique et VM Ubuntu avec cluster k3s. L’application est ensuite déployée avec le chart Helm du projet et exposée par ingress-nginx.
+
+```bash
+source ~/azure-env.sh && cd terraform-azure
+terraform init && terraform apply
+terraform destroy   # à la fin, pour libérer le crédit
+```
+
+## Difficultés rencontrées et solutions
+
+- **Scan Trivy bloquant** : 9 vulnérabilités CRITICAL (Tomcat, spring-webmvc) détectées dans Spring Boot 3.3.5. Correction : migration vers Spring Boot 4.1.3 et adaptation des dépendances de test.
+- **Conteneur non-root refusé par Kubernetes** : `runAsNonRoot` exige un identifiant numérique. Correction : `runAsUser: 10001` dans le chart Helm.
+- **Alerte « service arrêté » muette** : `up == 0` ne voit pas la disparition complète des séries. Correction : `absent(up{job="tasks-api"} == 1)`.
+- **Boucle de pipeline** : le commit automatique du tag d’image relançait la CI. Correction : `paths-ignore` sur `helm/**`.
+- **Région et taille de VM Azure** : l’abonnement étudiant n’autorise que certaines régions. Correction : vérification des régions autorisées et des tailles disponibles avant `terraform apply`.
+
+## Limites connues et améliorations possibles
+
+- Les tâches sont stockées en mémoire (pas de base de données partagée entre les pods).
+- Le Secret Kubernetes est en clair dans le dépôt (démo) : à remplacer par Sealed Secrets ou External Secrets.
+- Pas d’environnements staging et production séparés.
+- Pas de HTTPS sur la démonstration Azure.
