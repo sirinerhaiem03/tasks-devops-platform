@@ -39,4 +39,9 @@ public class TaskController {
 
     @GetMapping("/ping")
     public String ping() { return "pong v2"; }
+
+    @GetMapping("/info")
+    public Map<String, String> info() {
+        return Map.of("pod", System.getenv().getOrDefault("HOSTNAME", "local"), "version", "v3");
+    }
 }
