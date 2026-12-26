@@ -1,0 +1,27 @@
+# Dependabot : met à jour les dépendances par petites étapes (une pull request à la fois)
+version: 2
+updates:
+  # Dépendances Java (dont la version de Spring Boot)
+  - package-ecosystem: "maven"
+    directory: "/app"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # Image de base du Dockerfile
+  - package-ecosystem: "docker"
+    directory: "/app"
+    schedule:
+      interval: "weekly"
+
+  # Actions utilisées dans les workflows GitHub
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Providers Terraform
+  - package-ecosystem: "terraform"
+    directory: "/terraform-azure"
+    schedule:
+      interval: "weekly"
