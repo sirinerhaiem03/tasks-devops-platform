@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/sirinerhaiem03/tasks-api
-  tag: "77a17e8"
+  tag: "032fd2b"
   pullPolicy: IfNotPresent
 
 service:
